@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DriftSense — Memory + Drift Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Clash+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Fallback if Clash Display not available -->
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <div class="scanline"></div>
+  <div class="grid-overlay"></div>
+
+  <!-- ── HEADER ── -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">◈</span>
+      <span class="brand-name">DRIFT<em>SENSE</em></span>
+    </div>
+    <nav class="topbar-center">
+      <span class="nav-item active" data-view="dashboard">Dashboard</span>
+      <span class="nav-item" data-view="timeline">Timeline</span>
+      <span class="nav-item" data-view="about">About</span>
+    </nav>
+    <div class="topbar-right">
+      <div class="agent-pill" id="agentPill">
+        <span class="agent-dot" id="agentDot"></span>
+        <span id="agentLabel">IDLE</span>
+      </div>
+      <button class="btn-outline" id="clearBtn">CLEAR MEMORY</button>
+    </div>
+  </header>
+
+  <!-- ── HERO BAND ── -->
+  <div class="hero-band">
+    <div class="hero-left">
+      <div class="problem-badge">PROBLEM 05 · HACKFORGE</div>
+      <h1 class="hero-title">
+        AGENT WITH<br/>
+        <span class="highlight">MEMORY</span><br/>
+        + DRIFT DETECTION
+      </h1>
+    </div>
+    <div class="hero-right">
+      <div class="hero-metric">
+        <span class="metric-val" id="heroMemory">0</span>
+        <span class="metric-label">INPUTS<br/>STORED</span>
+      </div>
+      <div class="metric-divider"></div>
+      <div class="hero-metric">
+        <span class="metric-val" id="heroDrifts">0</span>
+        <span class="metric-label">DRIFTS<br/>DETECTED</span>
+      </div>
+      <div class="metric-divider"></div>
+      <div class="hero-metric">
+        <span class="metric-val" id="heroStability">—</span>
+        <span class="metric-label">STABILITY<br/>SCORE</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── VIEWS ── -->
+  <div class="view-container">
+
+    <!-- DASHBOARD VIEW -->
+    <div class="view active" id="view-dashboard">
+      <div class="dashboard-grid">
+
+        <!-- INPUT COLUMN -->
+        <div class="col-input">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-num">01</span>
+              <span class="card-title">SUBMIT INPUT</span>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">SESSION ID</label>
+              <input class="field-input" id="sessionId" type="text" placeholder="e.g. nikhil_session" autocomplete="off"/>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">YOUR THOUGHT / PREFERENCE / DECISION</label>
+              <textarea class="field-input" id="userInput" rows="5" placeholder="Type what you're currently thinking, deciding, or preferring...&#10;&#10;e.g. I want to focus on machine learning and build AI products"></textarea>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">CONTEXT TAGS <span class="field-hint">comma-separated</span></label>
+              <input class="field-input" id="contextTags" type="text" placeholder="career, learning, mood, finance..."/>
+            </div>
+
+            <button class="btn-submit" id="submitBtn">
+              <span>SUBMIT TO AGENT</span>
+              <span class="btn-arrow">⟶</span>
+            </button>
+
+            <div class="session-info">
+              Session: <strong id="currentSession">—</strong> &nbsp;|&nbsp; Entries: <strong id="entryCount">0</strong>
+            </div>
+          </div>
+
+          <!-- QUICK TIPS -->
+          <div class="tips-card">
+            <div class="tips-title">HOW IT WORKS</div>
+            <div class="tip"><span class="tip-num">1</span>Submit multiple inputs over time</div>
+            <div class="tip"><span class="tip-num">2</span>Agent remembers everything in your session</div>
+            <div class="tip"><span class="tip-num">3</span>When behavior shifts, drift is flagged</div>
+            <div class="tip"><span class="tip-num">4</span>Get "your preferences shifted because..." insights</div>
+          </div>
+        </div>
+
+        <!-- OUTPUT COLUMN -->
+        <div class="col-output">
+          <div class="card output-card" id="outputCard">
+            <div class="card-header">
+              <span class="card-num">02</span>
+              <span class="card-title">AGENT ANALYSIS</span>
+              <span class="card-tag" id="outputSessionTag"></span>
+            </div>
+
+            <div id="outputIdle" class="output-idle">
+              <div class="idle-icon">◎</div>
+              <p>Awaiting first input.<br/>The agent will analyze patterns once you submit.</p>
+            </div>
+
+            <div id="outputContent" class="output-content hidden">
+
+              <!-- DRIFT ALERT -->
+              <div id="driftBanner" class="drift-banner hidden">
+                <div class="drift-label">⚡ BEHAVIORAL DRIFT DETECTED</div>
+                <p id="driftExplanation"></p>
+              </div>
+
+              <!-- STABLE BANNER -->
+              <div id="stableBanner" class="stable-banner hidden">
+                <div class="stable-label">✓ BEHAVIOR STABLE</div>
+              </div>
+
+              <div class="analysis-grid">
+                <div class="analysis-block">
+                  <div class="block-label">OBSERVATION</div>
+                  <div class="block-text" id="obsText"></div>
+                </div>
+                <div class="analysis-block">
+                  <div class="block-label">PATTERN</div>
+                  <div class="block-text" id="patternText"></div>
+                </div>
+                <div class="analysis-block">
+                  <div class="block-label">DOMINANT THEME</div>
+                  <div class="block-text theme-chip" id="themeText"></div>
+                </div>
+                <div class="analysis-block">
+                  <div class="block-label">STABILITY SCORE</div>
+                  <div class="stability-bar-wrap">
+                    <div class="stability-bar"><div class="stability-fill" id="stabilityFill"></div></div>
+                    <span id="stabilityNum"></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="recs-block">
+                <div class="block-label">UPDATED RECOMMENDATIONS</div>
+                <ul class="recs-list" id="recsList"></ul>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TIMELINE VIEW -->
+    <div class="view" id="view-timeline">
+      <div class="timeline-page">
+        <div class="tl-header">
+          <div class="tl-title">MEMORY TIMELINE</div>
+          <div class="tl-subtitle">All inputs for session: <strong id="tlSession">—</strong></div>
+        </div>
+        <div id="timelineList" class="timeline-list">
+          <div class="tl-empty">No memory entries yet. Submit inputs from the Dashboard.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABOUT VIEW -->
+    <div class="view" id="view-about">
+      <div class="about-page">
+        <div class="about-hero">
+          <div class="about-label">HACKFORGE · PROBLEM 05</div>
+          <h2 class="about-title">Agent With Memory<br/>+ Drift Detection</h2>
+        </div>
+        <div class="about-grid">
+          <div class="about-block">
+            <div class="about-block-title">WHAT IT DOES</div>
+            <p>DriftSense is an AI-powered behavioral tracking agent. It remembers everything you submit in a session and uses Claude AI to detect when your thinking, preferences, or context meaningfully shifts — then explains exactly why.</p>
+          </div>
+          <div class="about-block">
+            <div class="about-block-title">TECH STACK</div>
+            <div class="stack-list">
+              <span class="stack-chip">Node.js</span>
+              <span class="stack-chip">Express.js</span>
+              <span class="stack-chip">Claude API</span>
+              <span class="stack-chip">Vanilla JS</span>
+              <span class="stack-chip">No Database</span>
+              <span class="stack-chip">In-Memory Store</span>
+            </div>
+          </div>
+          <div class="about-block">
+            <div class="about-block-title">API ENDPOINTS</div>
+            <div class="endpoint"><span class="ep-method post">POST</span><span class="ep-path">/api/analyze</span></div>
+            <div class="endpoint"><span class="ep-method get">GET</span><span class="ep-path">/api/memory/:sessionId</span></div>
+            <div class="endpoint"><span class="ep-method del">DEL</span><span class="ep-path">/api/memory/:sessionId</span></div>
+            <div class="endpoint"><span class="ep-method get">GET</span><span class="ep-path">/api/stats/:sessionId</span></div>
+          </div>
+          <div class="about-block">
+            <div class="about-block-title">OUTPUT EXPLAINED</div>
+            <p><strong>Observation</strong> — What you're saying right now<br/>
+            <strong>Pattern</strong> — What the agent sees across all inputs<br/>
+            <strong>Drift</strong> — If/why your behavior shifted<br/>
+            <strong>Stability Score</strong> — 0–100 consistency rating<br/>
+            <strong>Recommendations</strong> — Updated guidance based on new context</p>
+          </div>
+        </div>
+        <div class="about-footer">Built for HackForge Codeathon · 185 Participants · nikhilender chennaram</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── LOADING OVERLAY ── -->
+  <div class="loader-overlay hidden" id="loaderOverlay">
+    <div class="loader-box">
+      <div class="loader-ring"></div>
+      <div class="loader-msgs" id="loaderMsg">Scanning memory traces...</div>
+    </div>
+  </div>
+
+  <!-- ── TOAST ── -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
